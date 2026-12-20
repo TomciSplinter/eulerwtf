@@ -3,256 +3,317 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Euler</title>
-<meta name="claude:search" content="Landing page for Euler, a memecoin whose creator fees fund buybacks that grow exponentially the longer trading stays quiet. Visitors read the thesis, see the fee loop, drag a slider to watch the e^(t/τ) buyback curve, and copy the contract address. Flat brick-red page with a fine grid, monospace type and a matte grey spinning top.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap">
+<title>Euler world</title>
+<meta name="claude:search" content="An endless 3D world on a flat brick-red floor with a matte grey spinning top at its centre. Visitors orbit, zoom and roam with the keyboard past floating rings, fallen tops and formulas, while the top slowly loses spin and a buyback pushes it back up. Minimal red-and-grey 3D scene with a monospace instrument readout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--red:#D41A20;--deep:#A8121A;--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.55);--grey:#3a3d40}
+:root{--red:#D41A20;--soft:rgba(255,255,255,.8)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--red);color:var(--ink);font:16px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip;
-background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:40px 40px}
-a{color:inherit}h1,h2,h3,p{margin:0}h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.01em}
-.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-section{padding:96px 0;border-top:1px solid var(--line)}
-.lab{font-size:13px;color:var(--soft);margin-bottom:18px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1.5px solid #fff;background:transparent;color:#fff;font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
-.btn.solid{background:#fff;color:var(--red);font-weight:500}.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-html{scroll-padding-top:72px;scroll-behavior:smooth}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+html,body{margin:0;height:100%;background:var(--red);color:#fff;font:15px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.hud{position:fixed;pointer-events:none;z-index:2}
+.hud *{pointer-events:auto}
+button{font:inherit;font-size:14px;color:#fff;background:rgba(150,10,16,.35);border:1.5px solid #fff;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.on{background:#fff;color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--red);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:15px;letter-spacing:.2em}
-.logo img{width:30px;height:27px}
-nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px}
-nav .links a{text-decoration:none;color:var(--soft)}nav .links a:hover{color:#fff}
-@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+#tl{left:24px;top:20px;display:flex;align-items:center;gap:10px;letter-spacing:.2em;font-size:15px}
+#tl img{width:30px;height:27px}
+#tr{right:24px;top:24px;font-size:13px;color:var(--soft);text-align:right}
+#read{left:24px;bottom:24px;border:1px solid rgba(255,255,255,.6);padding:12px 16px;min-width:250px;background:rgba(150,10,16,.25)}
+#read div{display:flex;justify-content:space-between;gap:18px}
+#read .k{color:var(--soft)}
+#read .st{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.4)}
+#ctl{right:24px;bottom:24px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#help{left:50%;transform:translateX(-50%);top:24px;font-size:13px;color:var(--soft);text-align:center}
+#flash{left:50%;top:22%;transform:translateX(-50%);font-size:clamp(22px,3.4vw,40px);font-weight:500;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-align:center;pointer-events:none}
+#flash small{display:block;font-size:15px;letter-spacing:0;font-weight:400;color:var(--soft)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+@media(max-width:700px){#help{display:none}#read{min-width:0;font-size:13px;left:12px;bottom:12px}#ctl{right:12px;bottom:auto;top:64px;flex-direction:column;max-width:none}#tr{display:none}}
 </style>
-<nav><div class="wrap">
-<a class="logo" href="#top"><img src="assets/e.webp" alt="">EULER</a>
-<div class="links"><a href="#thesis">thesis</a><a href="#loop">mechanism</a><a href="#curve">curve</a><a href="#target">target</a></div>
-<a class="btn solid buy" href="#" target="_blank" rel="noopener" style="min-height:40px">buy</a>
-</div></nav>
-
-<style>
-.hero{padding:72px 0 88px;border:0}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
-.hero h1{font-size:clamp(34px,4vw,56px)}
-.hero h1 span{display:block;color:var(--soft);font-weight:300}
-.hero p{margin:26px 0 30px;max-width:30em;color:var(--soft);font-size:17px}
-.ca{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);padding:10px 12px 10px 16px;margin-bottom:16px;font-size:14px}
-.ca code{overflow-wrap:anywhere;flex:1 1 200px}
-.ca button{min-height:40px;padding:0 16px;font-size:14px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-figure{margin:0;position:relative}
-.fig video{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);object-fit:cover}
-.fig::before,.fig::after{content:"";position:absolute;width:26px;height:26px;border:2px solid #fff}
-.fig::before{left:-10px;top:-10px;border-right:0;border-bottom:0}.fig::after{right:-10px;bottom:-10px;border-left:0;border-top:0}
-.fig figcaption{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:12px}
-.fig .snd{position:absolute;right:12px;top:12px;min-height:40px;font-size:13px;background:rgba(168,18,26,.7)}
-@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<header class="hero" id="top"><div class="wrap">
-<div>
-<h1>every top falls.<span>euler pushes back.</span></h1>
-<p>A memecoin where creator fees wait in one public pool, and the longer the chart stays quiet, the larger the next buyback gets. The fade becomes the fuel.</p>
-<div class="ca"><span>CA</span><code id="ca">launching soon</code><button class="btn" id="copy" type="button">copy</button></div>
-<div class="row"><a class="btn solid buy" href="#" target="_blank" rel="noopener">buy euler</a><a class="btn" id="x" href="#" target="_blank" rel="noopener">follow on X</a></div>
+<div id="load">building the world…</div>
+<div class="hud" id="tl"><img src="assets/e.webp" alt="">EULER</div>
+<div class="hud" id="help">drag to orbit · scroll or pinch to zoom · WASD / arrows to roam</div>
+<div class="hud" id="tr">fig. ∞ — the world<br>a constant, not a promise.</div>
+<div class="hud" id="flash"></div>
+<div class="hud" id="read">
+<div><span class="k">spin ω</span><span id="rw"></span></div>
+<div><span class="k">tilt θ</span><span id="rt"></span></div>
+<div><span class="k">silence t/τ</span><span id="rs"></span></div>
+<div><span class="k">next push e^(t/τ)</span><span id="rp"></span></div>
+<div class="st"><span class="k">state</span><span id="rx"></span></div>
 </div>
-<figure class="fig">
-<video id="vid" src="assets/euler.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline></video>
-<button class="btn snd" id="snd" type="button">sound on</button>
-<figcaption><span>fig. 01 — counterforce</span><span>10 s</span></figcaption>
-</figure>
-</div></header>
-
-<style>
-.thesis .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}
-.thesis h2{font-size:clamp(32px,4vw,48px)}
-.thesis .body{max-width:62ch;font-size:17px;display:grid;gap:20px;color:#fff}
-.thesis .body p.dim{color:var(--soft)}
-.eq{font-size:clamp(20px,2.4vw,28px);padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-@media(max-width:900px){.thesis .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="thesis" id="thesis"><div class="wrap">
-<div><div class="lab">thesis</div><h2>memecoins don't crash. they fade.</h2></div>
-<div class="body">
-<p class="dim">Not because something knocks the top over, but because nothing keeps it going. Friction takes a little each second, the spin slows, the wobble starts, and then it's on its side. Fewer trades, smaller trades, then none.</p>
-<p>Euler is a top that pushes back. Creator fees don't leave. They sit in one public pool and wait, and the longer the chart goes quiet, the more the next buyback is allowed to spend:</p>
-<p class="eq">b(t) = b₀ · e^(t/τ)</p>
-<p>A busy chart barely touches the pool. A dying one gets the full weight of it. Any buyback resets the clock.</p>
-<p class="dim">Why e? Decay and growth are the same curve with the sign flipped. Attention leaves at e^(−λt). Euler answers at e^(t/τ). One constant, two signs.</p>
+<div class="hud" id="ctl">
+<button id="bb" type="button">buyback (space)</button>
+<button id="auto" type="button" class="on" aria-pressed="true">auto buybacks</button>
+<button id="home" type="button">recentre (F)</button>
 </div>
-</div></section>
 
-<style>
-.loop h2{font-size:clamp(32px,4vw,48px);margin-bottom:44px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
-.steps div{padding:4px 24px 0;border-right:1px solid var(--line)}
-.steps b{display:block;font-weight:500;font-size:19px;margin:12px 0 8px}
-.steps p{color:var(--soft);font-size:15px}
-.steps i{font-style:normal;font-size:13px;color:var(--soft)}
-.split{margin-top:64px}
-.bar{display:flex;height:56px;border:1.5px solid #fff}
-.bar .burn{width:63.2%;background:#fff;color:var(--red);display:flex;align-items:center;padding:0 16px;font-weight:500}
-.bar .lp{flex:1;display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
-.split .k{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="loop" id="loop"><div class="wrap">
-<div class="lab">mechanism</div>
-<h2>one loop, no operator.</h2>
-<div class="steps">
-<div><i>step 1</i><b>fees fill the pool</b><p>Every trade pays a creator fee. All of it goes into one public wallet.</p></div>
-<div><i>step 2</i><b>silence compounds</b><p>The time since the last buyback grows the next one by e^(t/τ).</p></div>
-<div><i>step 3</i><b>buyback fires</b><p>The pool buys from the market, capped by what it holds.</p></div>
-<div><i>step 4</i><b>the clock resets</b><p>t returns to zero and the loop starts again.</p></div>
-</div>
-<div class="split">
-<div class="lab">every buyback is split by the constant itself</div>
-<div class="bar"><div class="burn">burn 63.2%</div><div class="lp">lp 36.8%</div></div>
-<div class="k"><span>1 − 1/e — supply shrinks, the same demand clears higher</span><span>1/e — the book deepens</span></div>
-</div>
-</div></section>
-
-<style>
-.curve .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center}
-.curve h2{font-size:clamp(32px,4vw,48px)}
-.curve .lead{color:var(--soft);margin:18px 0 32px;max-width:34ch}
-.read{display:grid;gap:4px;margin-bottom:28px}
-.read big{font-size:clamp(48px,7vw,84px);font-weight:500;line-height:1}
-.read small{color:var(--soft);font-size:14px}
-label{display:block;font-size:14px;margin-bottom:10px}
-input[type=range]{width:100%;height:44px;accent-color:#fff;background:transparent;cursor:pointer}
-.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
-#plot{width:100%;height:420px;display:block;overflow:visible}
-@media(max-width:900px){.curve .wrap{grid-template-columns:minmax(0,1fr)}#plot{height:320px}}
-</style>
-<section class="curve" id="curve"><div class="wrap">
-<div>
-<div class="lab">the curve</div>
-<h2>the quieter it gets, the harder it pushes back.</h2>
-<p class="lead">Drag to let the chart go quiet. The dashed line is attention leaving; the solid line is the next buyback.</p>
-<div class="read"><big id="mult"></big><small>next buyback, as a multiple of b₀</small></div>
-<label for="t">time since last buyback: <span id="tv"></span></label>
-<input id="t" type="range" min="0" max="3" step="0.01" value="1.2">
-<div class="ticks"><span>0</span><span>τ</span><span>2τ</span><span>3τ</span></div>
-</div>
-<svg id="plot" role="img" aria-label="Attention decaying as e to the minus t, buyback size rising as e to the t over tau"></svg>
-</div></section>
-
-<style>
-.target{padding-bottom:0}
-.target .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}
-.target h2{font-size:clamp(48px,8vw,104px);font-weight:500}
-.target .v{font-size:clamp(22px,3vw,34px);margin:18px 0 26px}
-.target p{color:var(--soft);max-width:44ch}
-.target img{width:100%;max-width:460px;display:block;margin:0 auto}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px;font-size:15px}
-@media(max-width:900px){.target .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="target" id="target"><div class="wrap">
-<div>
-<div class="lab">target</div>
-<h2>M* = e · 10⁹</h2>
-<div class="v">= $2,718,281,828</div>
-<p>A number that comes from the constant, not from a roadmap. It's where the math points, not something anyone can promise you.</p>
-<div class="facts"><span>e = 2.718281828…</span><span>d/dx eˣ = eˣ</span><span>e^(iπ) + 1 = 0</span></div>
-</div>
-<img src="assets/e.webp" alt="A matte grey lowercase e" width="684" height="612">
-</div></section>
-
-<style>
-.pool{margin-top:96px}
-.pool .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.pool h2{font-size:clamp(32px,4vw,48px)}
-.pool p{color:var(--soft);margin-top:16px}
-.pool img{width:100%;max-width:520px;display:block;margin-left:auto}
-.wallet{border:1px solid var(--line);padding:16px;margin-top:28px;font-size:14px}
-.wallet code{display:block;overflow-wrap:anywhere;font-size:15px;margin:6px 0 12px;color:#fff}
-@media(max-width:900px){.pool .wrap{grid-template-columns:minmax(0,1fr)}.pool img{margin:0 auto}}
-</style>
-<section class="pool"><div class="wrap">
-<div>
-<div class="lab">transparency</div>
-<h2>one public pool. every buyback on the tape.</h2>
-<p>Watch the pool fill, watch the buybacks fire, check every burn yourself.</p>
-<div class="wallet">pool wallet<code id="pw">published at launch</code><a class="btn" id="scan" href="#" target="_blank" rel="noopener" hidden>view on solscan</a></div>
-</div>
-<img src="assets/top.webp" alt="A matte grey spinning top on red" width="880" height="464">
-</div></section>
-
-<style>
-footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13px;color:var(--soft)}
-footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-footer p{max-width:62ch}
-</style>
-<footer><div class="wrap">
-<p>Euler is a memecoin. There is no team promise, no roadmap and no expected return. M* is a meme derived from a constant, not a price target. Verify the contract and the pool before you buy, and only use money you can afford to lose.</p>
-<span>a constant, not a promise.</span>
-</div></footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-  // fill these in at launch
-  const CFG = { ca: "", buy: "", x: "", pool: "" };
-
+  const RED = 0xD41A20, W = () => innerWidth, H = () => innerHeight;
   const $ = id => document.getElementById(id);
-  if (CFG.ca) $("ca").textContent = CFG.ca; else $("copy").hidden = true;
-  document.querySelectorAll(".buy").forEach(a => CFG.buy ? a.href = CFG.buy : a.removeAttribute("href"));
-  CFG.x ? $("x").href = CFG.x : $("x").hidden = true;
-  if (CFG.pool) { $("pw").textContent = CFG.pool; $("scan").href = "https://solscan.io/account/" + CFG.pool; $("scan").hidden = false; }
+  if (!window.THREE) { $("load").textContent = "the 3D library could not load"; throw new Error("no three"); }
 
-  $("copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(CFG.ca); $("copy").textContent = "copied"; }
-    catch { $("copy").textContent = "select it"; }
-    setTimeout(() => $("copy").textContent = "copy", 1600);
-  });
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(W(), H());
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.prepend(renderer.domElement);
 
-  const v = $("vid"), snd = $("snd");
-  snd.addEventListener("click", () => { v.muted = !v.muted; snd.textContent = v.muted ? "sound on" : "sound off"; v.play().catch(() => {}); });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(RED);
+  scene.fog = new THREE.Fog(RED, 45, 230);
+  const camera = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 600);
 
-  const svg = $("plot"), inp = $("t"), NS = "http://www.w3.org/2000/svg";
-  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  function draw() {
-    const W = svg.clientWidth, H = svg.clientHeight, p = { l: 8, r: 8, t: 24, b: 40 };
-    const iw = W - p.l - p.r, ih = H - p.t - p.b, T = +inp.value, X = 3, Y = Math.exp(X);
-    const x = s => p.l + iw * s / X, y = v => p.t + ih - ih * (v - 1) / (Y - 1);
-    const ya = v => p.t + ih - ih * v;
-    svg.replaceChildren();
-    for (let i = 0; i <= 3; i++) svg.append(el("line", { x1: x(i), x2: x(i), y1: p.t, y2: p.t + ih, stroke: "rgba(255,255,255,.18)" }));
-    svg.append(el("line", { x1: p.l, x2: p.l + iw, y1: p.t + ih, y2: p.t + ih, stroke: "#fff", "stroke-width": 1.5 }));
-    let a = "", b = "", live = "";
-    for (let i = 0; i <= 120; i++) {
-      const s = X * i / 120;
-      a += (i ? "L" : "M") + x(s) + " " + ya(Math.exp(-s * 1.3));
-      b += (i ? "L" : "M") + x(s) + " " + y(Math.exp(s));
-      if (s <= T) live += (i ? "L" : "M") + x(s) + " " + y(Math.exp(s));
-    }
-    svg.append(el("path", { d: a, fill: "none", stroke: "rgba(255,255,255,.75)", "stroke-width": 2, "stroke-dasharray": "6 8" }));
-    svg.append(el("path", { d: b, fill: "none", stroke: "rgba(255,255,255,.35)", "stroke-width": 2 }));
-    svg.append(el("path", { d: live, fill: "none", stroke: "#fff", "stroke-width": 3.5 }));
-    const cx = x(T), cy = y(Math.exp(T));
-    svg.append(el("line", { x1: cx, x2: cx, y1: cy, y2: p.t + ih, stroke: "#fff", "stroke-dasharray": "3 5" }));
-    svg.append(el("circle", { cx, cy, r: 8, fill: "#fff" }));
-    const lab = (t, x0, y0, anc) => { const e = el("text", { x: x0, y: y0, fill: "#fff", "font-size": 13, "font-family": "IBM Plex Mono, monospace", "text-anchor": anc || "start" }); e.textContent = t; svg.append(e); };
-    lab("attention  A₀e^(−λt)", x(0.12), ya(0.62));
-    lab("buyback  b₀e^(t/τ)", x(X) - 4, y(Y) + 18, "end");
-    lab("t/τ →", p.l + iw, p.t + ih + 28, "end");
-    $("mult").textContent = "× " + Math.exp(T).toFixed(2);
-    $("tv").textContent = T.toFixed(2) + " τ";
+  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.42);
+  sun.position.set(-8, 20, -6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+  sun.shadow.radius = 6;
+  scene.add(sun, sun.target);
+
+  // ---------- endless floor ----------
+  const gc = document.createElement("canvas"); gc.width = gc.height = 256;
+  const g = gc.getContext("2d");
+  g.fillStyle = "#D41A20"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "rgba(0,0,0,0.10)"; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
+  const gridTex = new THREE.CanvasTexture(gc);
+  gridTex.wrapS = gridTex.wrapT = THREE.RepeatWrapping;
+  gridTex.anisotropy = 8;
+  const FLOOR = 1600, CELL = 4;
+  gridTex.repeat.set(FLOOR / CELL, FLOOR / CELL);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR, FLOOR),
+    new THREE.MeshLambertMaterial({ map: gridTex }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // ---------- the top ----------
+  const nc = document.createElement("canvas"); nc.width = nc.height = 256;
+  const n = nc.getContext("2d"), img = n.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 120 + Math.random() * 70; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  n.putImageData(img, 0, 0);
+  const grain = new THREE.CanvasTexture(nc); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(3, 3);
+  const greyMat = new THREE.MeshStandardMaterial({ color: 0x8a8c8f, roughness: 0.95, metalness: 0, bumpMap: grain, bumpScale: 0.012 });
+
+  const prof = [];
+  const P = (r, y) => prof.push(new THREE.Vector2(r, y));
+  for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + Math.PI / 2 * i / 6; P(0.09 * Math.cos(a), 0.09 + 0.09 * Math.sin(a)); }        // rounded point
+  for (let i = 1; i <= 12; i++) { const s = i / 12; P(0.09 + 0.43 * Math.pow(s, 0.85), 0.09 + 0.5 * s); }                            // lower cone
+  for (let i = 1; i <= 14; i++) { const s = i / 14, a = s * Math.PI / 2; P(0.52 + 0.96 * Math.sin(a), 0.59 + 0.38 * (1 - Math.cos(a))); } // lens underside
+  for (let i = 1; i <= 10; i++) { const a = -Math.PI / 2 + Math.PI * i / 10; P(1.48 + 0.06 * Math.cos(a), 1.03 + 0.06 * Math.sin(a)); } // rim
+  for (let i = 1; i <= 18; i++) { const s = i / 18; P(1.48 - 1.16 * Math.pow(s, 0.6), 1.09 + 0.57 * Math.pow(s, 2.2)); }            // concave flare
+  for (let i = 1; i <= 14; i++) { const s = i / 14; P(0.12 + 0.2 * Math.pow(1 - s, 2.2), 1.66 + 1.34 * s); }                          // tapering stem
+  for (let i = 1; i <= 8; i++) { const a = Math.PI / 2 * i / 8; P(0.12 * Math.cos(a), 3.0 + 0.12 * Math.sin(a)); }                    // rounded tip
+  const topGeo = new THREE.LatheGeometry(prof, 96);
+  topGeo.computeVertexNormals();
+  const makeTop = () => { const m = new THREE.Mesh(topGeo, greyMat); m.castShadow = true; m.receiveShadow = true; return m; };
+
+  const pivot = new THREE.Group(); scene.add(pivot);     // tilts around the tip on the floor
+  const spinner = new THREE.Group(); pivot.add(spinner);
+  const hero = makeTop(); spinner.add(hero);
+  // a groove so you can see it spin
+  const groove = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.012, 6, 64, Math.PI * 1.2), new THREE.MeshBasicMaterial({ color: 0x5e6063 }));
+  groove.rotation.x = -Math.PI / 2; groove.position.y = 1.2; spinner.add(groove);
+
+  // instrument lines: spin axis, measuring ring, floor rings
+  const white = (o = 1) => new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: o, fog: true });
+  const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.8, 0), new THREE.Vector3(0, 5.2, 0)]);
+  const axis = new THREE.Line(axisGeo, new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.18, gapSize: 0.14 }));
+  axis.computeLineDistances(); pivot.add(axis);
+  const circle = (r, seg = 128) => { const pts = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); } return new THREE.BufferGeometry().setFromPoints(pts); };
+  const floorRings = new THREE.Group(); scene.add(floorRings);
+  for (let k = 1; k <= 6; k++) { const l = new THREE.Line(circle(k * 1.1), white(0.55 - k * 0.07)); l.position.y = 0.01; floorRings.add(l); }
+  for (let j = 0; j < 12; j++) {
+    const a = j / 12 * Math.PI * 2;
+    const g2 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * 0.8, 0.01, Math.sin(a) * 0.8), new THREE.Vector3(Math.cos(a) * 6.6, 0.01, Math.sin(a) * 6.6)]);
+    floorRings.add(new THREE.Line(g2, white(0.25)));
   }
-  inp.addEventListener("input", draw);
-  const ro = new ResizeObserver(draw); ro.observe(svg);
+  const measure = new THREE.Line(circle(2.3), white(0.9)); measure.rotation.x = Math.PI / 2; measure.position.y = 1.6; scene.add(measure);
+
+  // ripples for buybacks
+  const ripples = [];
+  function ripple() {
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Line(circle(1), white(0.9)); r.position.y = 0.02;
+      r.userData = { age: -i * 0.25 }; scene.add(r); ripples.push(r);
+    }
+  }
+
+  // ---------- labels as sprites ----------
+  function label(text, size = 64) {
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    const f = `500 ${size}px "IBM Plex Mono", monospace`;
+    x.font = f; const w = Math.ceil(x.measureText(text).width) + 20;
+    c.width = w; c.height = size * 1.4; x.font = f; x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(text, 10, c.height / 2);
+    const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+    s.scale.set(w / size * 0.9, 1.4 * 0.9, 1); return s;
+  }
+  const eTex = new THREE.TextureLoader().load("assets/e.webp");
+  const FORMULAS = ["e^(t/τ)", "M* = e·10⁹", "2.718281828", "b₀·e^(t/τ)", "1 − 1/e", "1/e", "A₀·e^(−λt)", "e^(iπ) + 1 = 0", "d/dx eˣ = eˣ", "still spinning"];
+
+  // ---------- endless scenery, built in chunks around you ----------
+  const C = 56, R = 4, chunks = new Map();
+  const torusGeo = new THREE.TorusGeometry(1, 0.035, 8, 96);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: true });
+  const curvePts = []; for (let i = 0; i <= 60; i++) { const s = i / 60 * 2.6; curvePts.push(new THREE.Vector3(s * 3.2, Math.exp(s) * 0.9, 0)); }
+  const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+  const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  function build(i, j) {
+    const grp = new THREE.Group(), rnd = rng((i * 73856093) ^ (j * 19349663) ^ 0x9e3779b9);
+    const count = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < count; k++) {
+      const x = i * C + (rnd() - 0.5) * C * 0.8, z = j * C + (rnd() - 0.5) * C * 0.8;
+      if (Math.hypot(x, z) < 22) continue;
+      const kind = rnd(); let o;
+      if (kind < 0.24) { o = new THREE.Mesh(torusGeo, ringMat); const s = 2.5 + rnd() * 5; o.scale.setScalar(s); o.position.set(x, s + 0.5 + rnd() * 3, z); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.userData.spin = (rnd() - 0.5) * 0.4; }
+      else if (kind < 0.46) { o = makeTop(); const s = 0.8 + rnd() * 1.6; o.scale.setScalar(s); o.rotation.set(0, rnd() * 6.28, 1.32); o.position.set(x, 0.18 * s, z); }
+      else if (kind < 0.6) { o = makeTop(); const s = 0.7 + rnd() * 1.2; o.scale.setScalar(s); o.position.set(x, 0, z); o.userData.whirl = 3 + rnd() * 6; }
+      else if (kind < 0.74) { o = new THREE.Sprite(new THREE.SpriteMaterial({ map: eTex, transparent: true, fog: true })); const s = 3 + rnd() * 5; o.scale.set(s * 1.12, s, 1); o.position.set(x, s * 0.6 + 2 + rnd() * 6, z); o.userData.bob = rnd() * 6; }
+      else if (kind < 0.86) { o = new THREE.Line(curveGeo, white(0.9)); o.scale.setScalar(0.8 + rnd()); o.position.set(x, 0.02, z); o.rotation.y = rnd() * 6.28; }
+      else { o = label(FORMULAS[Math.floor(rnd() * FORMULAS.length)]); o.position.set(x, 3 + rnd() * 7, z); o.scale.multiplyScalar(1.5 + rnd() * 1.5); o.userData.bob = rnd() * 6; }
+      grp.add(o);
+    }
+    scene.add(grp); return grp;
+  }
+  function updateChunks(cx, cz) {
+    const ci = Math.round(cx / C), cj = Math.round(cz / C), keep = new Set();
+    for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) {
+      const key = i + "," + j; keep.add(key);
+      if (!chunks.has(key)) chunks.set(key, build(i, j));
+    }
+    for (const [key, grp] of chunks) if (!keep.has(key)) {
+      scene.remove(grp);
+      grp.traverse(o => { if (o.isSprite && o.material.map !== eTex) { o.material.map.dispose(); o.material.dispose(); } });
+      chunks.delete(key);
+    }
+  }
+
+  // ---------- camera: orbit + roam ----------
+  const target = new THREE.Vector3(0, 1.6, 0);
+  let az = 0.7, el = 0.32, dist = 11;
+  const keys = new Set(), ptrs = new Map(); let pinch = 0;
+  renderer.domElement.addEventListener("pointerdown", e => { renderer.domElement.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); });
+  renderer.domElement.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const [px, py] = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 1) { az -= (e.clientX - px) * 0.005; el = Math.min(1.35, Math.max(0.04, el + (e.clientY - py) * 0.004)); }
+    else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) dist = Math.min(80, Math.max(4, dist * pinch / d)); pinch = d;
+    }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
+  renderer.domElement.addEventListener("pointerup", up); renderer.domElement.addEventListener("pointercancel", up);
+  renderer.domElement.addEventListener("wheel", e => { e.preventDefault(); dist = Math.min(80, Math.max(4, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+  addEventListener("keydown", e => {
+    if (e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+    const k = e.key.toLowerCase();
+    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e", "shift"].includes(k)) { keys.add(k); e.preventDefault(); }
+    if (k === " ") { e.preventDefault(); buyback(true); }
+    if (k === "f") recentre();
+  });
+  addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+  addEventListener("blur", () => keys.clear());
+  function recentre() { target.set(0, 1.6, 0); }
+
+  // ---------- the mechanism ----------
+  const OMAX = 26, TAU = 4.5;
+  let omega = OMAX, spinA = 0, prec = 0, silence = 0, theta = 0, fallen = false, autoOn = true;
+  let nextAuto = 1.4 + Math.random() * 0.6, flashT = 0;
+  function buyback(manual) {
+    const k = Math.exp(silence / TAU);
+    omega = Math.min(OMAX, omega + 3.2 * k);
+    if (fallen && omega > 10) fallen = false;
+    silence = 0; nextAuto = 1.3 + Math.random() * 0.7;
+    ripple();
+    const f = $("flash"); f.innerHTML = "BUYBACK ×" + k.toFixed(2) + "<small>" + (manual ? "you pushed back" : "the pool pushed back") + "</small>";
+    f.style.opacity = 1; flashT = 1.6;
+  }
+  $("bb").addEventListener("click", () => buyback(true));
+  $("auto").addEventListener("click", e => { autoOn = !autoOn; e.currentTarget.classList.toggle("on", autoOn); e.currentTarget.setAttribute("aria-pressed", autoOn); });
+  $("home").addEventListener("click", recentre);
+
+  addEventListener("resize", () => { renderer.setSize(W(), H()); camera.aspect = W() / H(); camera.updateProjectionMatrix(); });
+
+  const clock = new THREE.Clock(), tiltAxis = new THREE.Vector3(), q = new THREE.Quaternion();
+  let t = 0;
+  function frame() {
+    const dt = Math.min(0.05, clock.getDelta()); t += dt;
+
+    // roam
+    const sp = (keys.has("shift") ? 40 : 16) * dt * Math.max(1, dist / 14);
+    const fx = -Math.sin(az), fz = -Math.cos(az), rx = Math.cos(az), rz = -Math.sin(az);
+    if (keys.has("w") || keys.has("arrowup")) { target.x += fx * sp; target.z += fz * sp; }
+    if (keys.has("s") || keys.has("arrowdown")) { target.x -= fx * sp; target.z -= fz * sp; }
+    if (keys.has("d") || keys.has("arrowright")) { target.x += rx * sp; target.z += rz * sp; }
+    if (keys.has("a") || keys.has("arrowleft")) { target.x -= rx * sp; target.z -= rz * sp; }
+    camera.position.set(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az));
+    camera.lookAt(target);
+
+    // floor follows you; the grid stays put in the world
+    floor.position.set(Math.round(target.x / CELL) * CELL, 0, Math.round(target.z / CELL) * CELL);
+    sun.position.set(target.x - 8, 20, target.z - 6); sun.target.position.set(target.x, 0, target.z);
+    updateChunks(target.x, target.z);
+
+    // spin physics, loosely: spin decays, tilt grows as it slows
+    silence += dt;
+    if (!fallen) {
+      omega -= omega * 0.11 * dt;
+      const loss = 1 - omega / OMAX;
+      theta += ((0.62 * loss * loss) - theta) * Math.min(1, dt * 3);
+      if (omega < 6.5) fallen = true;
+      if (autoOn && silence / TAU > nextAuto) buyback(false);
+    } else {
+      omega = Math.max(0, omega - 6 * dt);
+      theta += (1.33 - theta) * Math.min(1, dt * 2.5);
+    }
+    prec += dt * (1.2 + 5 * (1 - omega / OMAX));
+    spinA += omega * dt;
+    tiltAxis.set(Math.cos(prec), 0, Math.sin(prec));
+    pivot.quaternion.setFromAxisAngle(tiltAxis, theta);
+    spinner.rotation.y = spinA;
+    axis.visible = !fallen || theta < 1.2;
+
+    measure.position.set(0, 1.6 * Math.cos(theta), 0);
+    measure.material.opacity = fallen ? 0.3 : 0.9;
+    floorRings.rotation.y = t * 0.08;
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i]; r.userData.age += dt;
+      const a = Math.max(0, r.userData.age);
+      r.scale.setScalar(1 + a * 9); r.material.opacity = Math.max(0, 0.9 - a * 0.55); r.visible = r.userData.age > 0;
+      if (a > 1.7) { scene.remove(r); r.geometry.dispose(); ripples.splice(i, 1); }
+    }
+    for (const grp of chunks.values()) for (const o of grp.children) {
+      if (o.userData.spin) o.rotation.z += o.userData.spin * dt;
+      if (o.userData.whirl) o.rotation.y += o.userData.whirl * dt;
+      if (o.userData.bob !== undefined) o.position.y += Math.sin(t * 0.8 + o.userData.bob) * 0.004;
+    }
+
+    if (flashT > 0) { flashT -= dt; if (flashT <= 0) $("flash").style.opacity = 0; }
+    $("rw").textContent = omega.toFixed(1) + " rad/s";
+    $("rt").textContent = (theta * 180 / Math.PI).toFixed(1) + "°";
+    $("rs").textContent = (silence / TAU).toFixed(2);
+    $("rp").textContent = "× " + Math.exp(silence / TAU).toFixed(2);
+    $("rx").textContent = fallen ? "fallen — push it" : theta > 0.3 ? "wobbling" : "still spinning";
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  $("load").remove();
+  requestAnimationFrame(frame);
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
