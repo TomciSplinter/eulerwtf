@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler</title>
+<meta name="claude:search" content="Landing page for Euler, a memecoin whose creator fees fund buybacks that grow exponentially the longer trading stays quiet. Visitors read the thesis, see the fee loop, drag a slider to watch the e^(t/τ) buyback curve, and copy the contract address. Flat brick-red page with a fine grid, monospace type and a matte grey spinning top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--red:#D41A20;--deep:#A8121A;--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.55);--grey:#3a3d40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip;
+background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:40px 40px}
+a{color:inherit}h1,h2,h3,p{margin:0}h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+section{padding:96px 0;border-top:1px solid var(--line)}
+.lab{font-size:13px;color:var(--soft);margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1.5px solid #fff;background:transparent;color:#fff;font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.solid{background:#fff;color:var(--red);font-weight:500}.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--red);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:15px;letter-spacing:.2em}
+.logo img{width:30px;height:27px}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px}
+nav .links a{text-decoration:none;color:var(--soft)}nav .links a:hover{color:#fff}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+</style>
+<nav><div class="wrap">
+<a class="logo" href="#top"><img src="assets/e.webp" alt="">EULER</a>
+<div class="links"><a href="#thesis">thesis</a><a href="#loop">mechanism</a><a href="#curve">curve</a><a href="#target">target</a></div>
+<a class="btn solid buy" href="#" target="_blank" rel="noopener" style="min-height:40px">buy</a>
+</div></nav>
+
+<style>
+.hero{padding:72px 0 88px;border:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(34px,4vw,56px)}
+.hero h1 span{display:block;color:var(--soft);font-weight:300}
+.hero p{margin:26px 0 30px;max-width:30em;color:var(--soft);font-size:17px}
+.ca{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);padding:10px 12px 10px 16px;margin-bottom:16px;font-size:14px}
+.ca code{overflow-wrap:anywhere;flex:1 1 200px}
+.ca button{min-height:40px;padding:0 16px;font-size:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+figure{margin:0;position:relative}
+.fig video{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);object-fit:cover}
+.fig::before,.fig::after{content:"";position:absolute;width:26px;height:26px;border:2px solid #fff}
+.fig::before{left:-10px;top:-10px;border-right:0;border-bottom:0}.fig::after{right:-10px;bottom:-10px;border-left:0;border-top:0}
+.fig figcaption{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:12px}
+.fig .snd{position:absolute;right:12px;top:12px;min-height:40px;font-size:13px;background:rgba(168,18,26,.7)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero" id="top"><div class="wrap">
+<div>
+<h1>every top falls.<span>euler pushes back.</span></h1>
+<p>A memecoin where creator fees wait in one public pool, and the longer the chart stays quiet, the larger the next buyback gets. The fade becomes the fuel.</p>
+<div class="ca"><span>CA</span><code id="ca">launching soon</code><button class="btn" id="copy" type="button">copy</button></div>
+<div class="row"><a class="btn solid buy" href="#" target="_blank" rel="noopener">buy euler</a><a class="btn" id="x" href="#" target="_blank" rel="noopener">follow on X</a></div>
+</div>
+<figure class="fig">
+<video id="vid" src="assets/euler.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline></video>
+<button class="btn snd" id="snd" type="button">sound on</button>
+<figcaption><span>fig. 01 — counterforce</span><span>10 s</span></figcaption>
+</figure>
+</div></header>
+
+<style>
+.thesis .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}
+.thesis h2{font-size:clamp(32px,4vw,48px)}
+.thesis .body{max-width:62ch;font-size:17px;display:grid;gap:20px;color:#fff}
+.thesis .body p.dim{color:var(--soft)}
+.eq{font-size:clamp(20px,2.4vw,28px);padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media(max-width:900px){.thesis .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="thesis" id="thesis"><div class="wrap">
+<div><div class="lab">thesis</div><h2>memecoins don't crash. they fade.</h2></div>
+<div class="body">
+<p class="dim">Not because something knocks the top over, but because nothing keeps it going. Friction takes a little each second, the spin slows, the wobble starts, and then it's on its side. Fewer trades, smaller trades, then none.</p>
+<p>Euler is a top that pushes back. Creator fees don't leave. They sit in one public pool and wait, and the longer the chart goes quiet, the more the next buyback is allowed to spend:</p>
+<p class="eq">b(t) = b₀ · e^(t/τ)</p>
+<p>A busy chart barely touches the pool. A dying one gets the full weight of it. Any buyback resets the clock.</p>
+<p class="dim">Why e? Decay and growth are the same curve with the sign flipped. Attention leaves at e^(−λt). Euler answers at e^(t/τ). One constant, two signs.</p>
+</div>
+</div></section>
+
+<style>
+.loop h2{font-size:clamp(32px,4vw,48px);margin-bottom:44px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
+.steps div{padding:4px 24px 0;border-right:1px solid var(--line)}
+.steps b{display:block;font-weight:500;font-size:19px;margin:12px 0 8px}
+.steps p{color:var(--soft);font-size:15px}
+.steps i{font-style:normal;font-size:13px;color:var(--soft)}
+.split{margin-top:64px}
+.bar{display:flex;height:56px;border:1.5px solid #fff}
+.bar .burn{width:63.2%;background:#fff;color:var(--red);display:flex;align-items:center;padding:0 16px;font-weight:500}
+.bar .lp{flex:1;display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
+.split .k{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="loop" id="loop"><div class="wrap">
+<div class="lab">mechanism</div>
+<h2>one loop, no operator.</h2>
+<div class="steps">
+<div><i>step 1</i><b>fees fill the pool</b><p>Every trade pays a creator fee. All of it goes into one public wallet.</p></div>
+<div><i>step 2</i><b>silence compounds</b><p>The time since the last buyback grows the next one by e^(t/τ).</p></div>
+<div><i>step 3</i><b>buyback fires</b><p>The pool buys from the market, capped by what it holds.</p></div>
+<div><i>step 4</i><b>the clock resets</b><p>t returns to zero and the loop starts again.</p></div>
+</div>
+<div class="split">
+<div class="lab">every buyback is split by the constant itself</div>
+<div class="bar"><div class="burn">burn 63.2%</div><div class="lp">lp 36.8%</div></div>
+<div class="k"><span>1 − 1/e — supply shrinks, the same demand clears higher</span><span>1/e — the book deepens</span></div>
+</div>
+</div></section>
+
+<style>
+.curve .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center}
+.curve h2{font-size:clamp(32px,4vw,48px)}
+.curve .lead{color:var(--soft);margin:18px 0 32px;max-width:34ch}
+.read{display:grid;gap:4px;margin-bottom:28px}
+.read big{font-size:clamp(48px,7vw,84px);font-weight:500;line-height:1}
+.read small{color:var(--soft);font-size:14px}
+label{display:block;font-size:14px;margin-bottom:10px}
+input[type=range]{width:100%;height:44px;accent-color:#fff;background:transparent;cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+#plot{width:100%;height:420px;display:block;overflow:visible}
+@media(max-width:900px){.curve .wrap{grid-template-columns:minmax(0,1fr)}#plot{height:320px}}
+</style>
+<section class="curve" id="curve"><div class="wrap">
+<div>
+<div class="lab">the curve</div>
+<h2>the quieter it gets, the harder it pushes back.</h2>
+<p class="lead">Drag to let the chart go quiet. The dashed line is attention leaving; the solid line is the next buyback.</p>
+<div class="read"><big id="mult"></big><small>next buyback, as a multiple of b₀</small></div>
+<label for="t">time since last buyback: <span id="tv"></span></label>
+<input id="t" type="range" min="0" max="3" step="0.01" value="1.2">
+<div class="ticks"><span>0</span><span>τ</span><span>2τ</span><span>3τ</span></div>
+</div>
+<svg id="plot" role="img" aria-label="Attention decaying as e to the minus t, buyback size rising as e to the t over tau"></svg>
+</div></section>
+
+<style>
+.target{padding-bottom:0}
+.target .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}
+.target h2{font-size:clamp(48px,8vw,104px);font-weight:500}
+.target .v{font-size:clamp(22px,3vw,34px);margin:18px 0 26px}
+.target p{color:var(--soft);max-width:44ch}
+.target img{width:100%;max-width:460px;display:block;margin:0 auto}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px;font-size:15px}
+@media(max-width:900px){.target .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="target" id="target"><div class="wrap">
+<div>
+<div class="lab">target</div>
+<h2>M* = e · 10⁹</h2>
+<div class="v">= $2,718,281,828</div>
+<p>A number that comes from the constant, not from a roadmap. It's where the math points, not something anyone can promise you.</p>
+<div class="facts"><span>e = 2.718281828…</span><span>d/dx eˣ = eˣ</span><span>e^(iπ) + 1 = 0</span></div>
+</div>
+<img src="assets/e.webp" alt="A matte grey lowercase e" width="684" height="612">
+</div></section>
+
+<style>
+.pool{margin-top:96px}
+.pool .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.pool h2{font-size:clamp(32px,4vw,48px)}
+.pool p{color:var(--soft);margin-top:16px}
+.pool img{width:100%;max-width:520px;display:block;margin-left:auto}
+.wallet{border:1px solid var(--line);padding:16px;margin-top:28px;font-size:14px}
+.wallet code{display:block;overflow-wrap:anywhere;font-size:15px;margin:6px 0 12px;color:#fff}
+@media(max-width:900px){.pool .wrap{grid-template-columns:minmax(0,1fr)}.pool img{margin:0 auto}}
+</style>
+<section class="pool"><div class="wrap">
+<div>
+<div class="lab">transparency</div>
+<h2>one public pool. every buyback on the tape.</h2>
+<p>Watch the pool fill, watch the buybacks fire, check every burn yourself.</p>
+<div class="wallet">pool wallet<code id="pw">published at launch</code><a class="btn" id="scan" href="#" target="_blank" rel="noopener" hidden>view on solscan</a></div>
+</div>
+<img src="assets/top.webp" alt="A matte grey spinning top on red" width="880" height="464">
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer p{max-width:62ch}
+</style>
+<footer><div class="wrap">
+<p>Euler is a memecoin. There is no team promise, no roadmap and no expected return. M* is a meme derived from a constant, not a price target. Verify the contract and the pool before you buy, and only use money you can afford to lose.</p>
+<span>a constant, not a promise.</span>
+</div></footer>
+
+<script>
+{
+  // fill these in at launch
+  const CFG = { ca: "", buy: "", x: "", pool: "" };
+
+  const $ = id => document.getElementById(id);
+  if (CFG.ca) $("ca").textContent = CFG.ca; else $("copy").hidden = true;
+  document.querySelectorAll(".buy").forEach(a => CFG.buy ? a.href = CFG.buy : a.removeAttribute("href"));
+  CFG.x ? $("x").href = CFG.x : $("x").hidden = true;
+  if (CFG.pool) { $("pw").textContent = CFG.pool; $("scan").href = "https://solscan.io/account/" + CFG.pool; $("scan").hidden = false; }
+
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(CFG.ca); $("copy").textContent = "copied"; }
+    catch { $("copy").textContent = "select it"; }
+    setTimeout(() => $("copy").textContent = "copy", 1600);
+  });
+
+  const v = $("vid"), snd = $("snd");
+  snd.addEventListener("click", () => { v.muted = !v.muted; snd.textContent = v.muted ? "sound on" : "sound off"; v.play().catch(() => {}); });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+
+  const svg = $("plot"), inp = $("t"), NS = "http://www.w3.org/2000/svg";
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  function draw() {
+    const W = svg.clientWidth, H = svg.clientHeight, p = { l: 8, r: 8, t: 24, b: 40 };
+    const iw = W - p.l - p.r, ih = H - p.t - p.b, T = +inp.value, X = 3, Y = Math.exp(X);
+    const x = s => p.l + iw * s / X, y = v => p.t + ih - ih * (v - 1) / (Y - 1);
+    const ya = v => p.t + ih - ih * v;
+    svg.replaceChildren();
+    for (let i = 0; i <= 3; i++) svg.append(el("line", { x1: x(i), x2: x(i), y1: p.t, y2: p.t + ih, stroke: "rgba(255,255,255,.18)" }));
+    svg.append(el("line", { x1: p.l, x2: p.l + iw, y1: p.t + ih, y2: p.t + ih, stroke: "#fff", "stroke-width": 1.5 }));
+    let a = "", b = "", live = "";
+    for (let i = 0; i <= 120; i++) {
+      const s = X * i / 120;
+      a += (i ? "L" : "M") + x(s) + " " + ya(Math.exp(-s * 1.3));
+      b += (i ? "L" : "M") + x(s) + " " + y(Math.exp(s));
+      if (s <= T) live += (i ? "L" : "M") + x(s) + " " + y(Math.exp(s));
+    }
+    svg.append(el("path", { d: a, fill: "none", stroke: "rgba(255,255,255,.75)", "stroke-width": 2, "stroke-dasharray": "6 8" }));
+    svg.append(el("path", { d: b, fill: "none", stroke: "rgba(255,255,255,.35)", "stroke-width": 2 }));
+    svg.append(el("path", { d: live, fill: "none", stroke: "#fff", "stroke-width": 3.5 }));
+    const cx = x(T), cy = y(Math.exp(T));
+    svg.append(el("line", { x1: cx, x2: cx, y1: cy, y2: p.t + ih, stroke: "#fff", "stroke-dasharray": "3 5" }));
+    svg.append(el("circle", { cx, cy, r: 8, fill: "#fff" }));
+    const lab = (t, x0, y0, anc) => { const e = el("text", { x: x0, y: y0, fill: "#fff", "font-size": 13, "font-family": "IBM Plex Mono, monospace", "text-anchor": anc || "start" }); e.textContent = t; svg.append(e); };
+    lab("attention  A₀e^(−λt)", x(0.12), ya(0.62));
+    lab("buyback  b₀e^(t/τ)", x(X) - 4, y(Y) + 18, "end");
+    lab("t/τ →", p.l + iw, p.t + ih + 28, "end");
+    $("mult").textContent = "× " + Math.exp(T).toFixed(2);
+    $("tv").textContent = T.toFixed(2) + " τ";
+  }
+  inp.addEventListener("input", draw);
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
